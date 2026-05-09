@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { MessageSquare, LayoutDashboard, History, LogOut } from 'lucide-react';
+import React from 'react';
+import { MessageSquare, LayoutDashboard, History, LogOut, User } from 'lucide-react';
+import { useAppContext } from '../store/context';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -8,6 +9,8 @@ interface MainLayoutProps {
 }
 
 export const MainLayout: React.FC<MainLayoutProps> = ({ children, activeTab, onTabChange }) => {
+  const { state, dispatch } = useAppContext();
+
   return (
     <div className="flex h-screen bg-background overflow-hidden">
       {/* Desktop Sidebar */}
@@ -40,12 +43,22 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children, activeTab, onT
         </nav>
 
         <div className="p-4 border-t border-white/5">
-          <button className="flex items-center gap-3 w-full px-4 py-3 text-gray-500 hover:text-white transition-colors">
+          <div className="px-4 py-2 flex items-center gap-3 mb-2 text-gray-400">
+            <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+              <User size={16} />
+            </div>
+            <span className="text-sm font-medium truncate">{state.currentUser?.username}</span>
+          </div>
+          <button 
+            onClick={() => dispatch({ type: 'LOGOUT' })}
+            className="flex items-center gap-3 w-full px-4 py-3 text-gray-500 hover:text-white transition-colors"
+          >
             <LogOut size={20} />
             <span className="font-medium">Logout</span>
           </button>
         </div>
       </aside>
+
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col relative overflow-hidden">

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Transaction } from '../../store/state';
+import type { Transaction } from '../../store/state';
 import { ShoppingCart, Utensils, Car, Briefcase, Film, Zap, HeartPulse, MoreHorizontal } from 'lucide-react';
 
 const categoryIcons: Record<string, React.ReactNode> = {

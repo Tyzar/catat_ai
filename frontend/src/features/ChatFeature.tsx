@@ -4,7 +4,7 @@ import { ChatBubble } from '../ui/chat/ChatBubble';
 import { ChatInput } from '../ui/chat/ChatInput';
 import { ConfirmationCard } from '../ui/chat/ConfirmationCard';
 import { ApiService } from '../services/api.service';
-import { ChatMessage, Transaction } from '../store/state';
+import type { ChatMessage, Transaction } from '../store/state';
 
 export const ChatFeature: React.FC = () => {
   const { state, dispatch } = useAppContext();
@@ -59,8 +59,11 @@ export const ChatFeature: React.FC = () => {
   };
 
   const handleConfirm = (messageId: string, pending: Partial<Transaction>) => {
+    if (!state.currentUser) return;
+
     const transaction: Transaction = {
       id: Math.random().toString(36).substr(2, 9),
+      userId: state.currentUser.id,
       title: pending.title || 'Untitled',
       amount: pending.amount || 0,
       type: pending.type || 'expense',
@@ -73,7 +76,14 @@ export const ChatFeature: React.FC = () => {
     
     // System reply with balance info
     const newTransactions = [transaction, ...state.transactions];
-    const balance = newTransactions.reduce((acc, t) => acc + (t.type === 'income' ? t.amount : -t.amount), 0);
+    const totalIncome = newTransactions
+      .filter((t) => t.type === 'income')
+      .reduce((acc, t) => acc + t.amount, 0);
+    const totalExpense = newTransactions
+      .filter((t) => t.type === 'expense')
+      .reduce((acc, t) => acc + t.amount, 0);
+    
+    const balance = state.currentUser.initialBalance + totalIncome - totalExpense;
     
     setTimeout(() => {
       dispatch({ 
@@ -93,6 +103,10 @@ export const ChatFeature: React.FC = () => {
     dispatch({ type: 'CANCEL_TRANSACTION', payload: messageId });
   };
 
+  const handleEdit = (messageId: string, updates: Partial<Transaction>) => {
+    dispatch({ type: 'EDIT_PENDING_TRANSACTION', payload: { messageId, updates } });
+  };
+
   return (
     <div className="flex flex-col h-full">
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4">
@@ -108,6 +122,7 @@ export const ChatFeature: React.FC = () => {
                   status={msg.status}
                   onConfirm={() => handleConfirm(msg.id, msg.pendingTransaction!)}
                   onCancel={() => handleCancel(msg.id)}
+                  onEdit={(updates) => handleEdit(msg.id, updates)}
                 />
               </div>
             )}

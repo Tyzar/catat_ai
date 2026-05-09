@@ -1,8 +1,38 @@
-import { AppState } from './state';
-import { AppIntent } from './intent';
+import type { AppState } from './state';
+import { initialState } from './state';
+import type { AppIntent } from './intent';
 
 export const appReducer = (state: AppState, action: AppIntent): AppState => {
   switch (action.type) {
+    case 'SIGN_UP': {
+      const newUsers = [...state.users, action.payload];
+      return {
+        ...state,
+        users: newUsers,
+        currentUser: action.payload,
+        messages: initialState.messages,
+        transactions: [],
+      };
+    }
+    case 'SIGN_IN': {
+      const user = state.users.find(u => u.id === action.payload);
+      if (!user) return state;
+      return {
+        ...state,
+        currentUser: user,
+        messages: initialState.messages,
+      };
+    }
+    case 'LOGOUT':
+      return {
+        ...initialState,
+        users: state.users, // Keep users list
+      };
+    case 'SET_USERS':
+      return { ...state, users: action.payload };
+    case 'SET_CURRENT_USER':
+      return { ...state, currentUser: action.payload };
+
     case 'SEND_MESSAGE':
       return {
         ...state,
@@ -21,6 +51,15 @@ export const appReducer = (state: AppState, action: AppIntent): AppState => {
       return {
         ...state,
         messages: [...state.messages, action.payload],
+      };
+    case 'EDIT_PENDING_TRANSACTION':
+      return {
+        ...state,
+        messages: state.messages.map(m => 
+          m.id === action.payload.messageId 
+            ? { ...m, pendingTransaction: { ...m.pendingTransaction, ...action.payload.updates } } 
+            : m
+        )
       };
     case 'CONFIRM_TRANSACTION':
       return {

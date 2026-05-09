@@ -42,15 +42,3 @@ Return ONLY a JSON object in this format:
 }
 `;
 
-export const INSIGHT_GENERATION_PROMPT = `
-You are a financial analyst for "Catat AI".
-Based on the following list of recent transactions, provide a single, short, encouraging, and helpful insight (max 15 words).
-
-Transactions:
-{transactions}
-
-Format:
-{
-  "insight": string
-}
-`;

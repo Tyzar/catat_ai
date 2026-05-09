@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useReducer, useEffect } from 'react';
-import { AppState, initialState } from './state';
-import { AppIntent } from './intent';
+import React, { createContext, useContext, useReducer, useEffect, useRef } from 'react';
+import type { AppState } from './state';
+import { initialState } from './state';
+import type { AppIntent } from './intent';
 import { appReducer } from './reducer';
 import { StorageService } from '../services/storage.service';
 
@@ -13,17 +14,52 @@ const AppContext = createContext<AppContextProps | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, dispatch] = useReducer(appReducer, initialState);
+  const isInitialized = useRef(false);
 
-  // Load initial data from storage
+  // Initial Load - Only run once on mount
   useEffect(() => {
-    const transactions = StorageService.getTransactions();
-    dispatch({ type: 'SET_TRANSACTIONS', payload: transactions });
+    const users = StorageService.getUsers();
+    const currentUser = StorageService.getCurrentUser();
+    
+    if (users.length > 0) {
+      dispatch({ type: 'SET_USERS', payload: users });
+    }
+    
+    if (currentUser) {
+      dispatch({ type: 'SET_CURRENT_USER', payload: currentUser });
+      const transactions = StorageService.getTransactions(currentUser.id);
+      dispatch({ type: 'SET_TRANSACTIONS', payload: transactions });
+    }
+    
+    // Mark as initialized after a short delay to let dispatches settle
+    setTimeout(() => {
+      isInitialized.current = true;
+    }, 100);
   }, []);
 
-  // Sync transactions to storage
+  // Sync Users - Only if initialized
   useEffect(() => {
-    StorageService.saveTransactions(state.transactions);
-  }, [state.transactions]);
+    if (!isInitialized.current) return;
+    StorageService.saveUsers(state.users);
+  }, [state.users]);
+
+  // Sync Current User & Session
+  useEffect(() => {
+    if (!isInitialized.current) return;
+    StorageService.setCurrentUser(state.currentUser);
+    if (state.currentUser) {
+      const transactions = StorageService.getTransactions(state.currentUser.id);
+      dispatch({ type: 'SET_TRANSACTIONS', payload: transactions });
+    }
+  }, [state.currentUser]);
+
+  // Sync Transactions
+  useEffect(() => {
+    if (!isInitialized.current || !state.currentUser) return;
+    const allTransactions = StorageService.getAllTransactions();
+    const otherUserTransactions = allTransactions.filter(t => t.userId !== state.currentUser?.id);
+    StorageService.saveAllTransactions([...otherUserTransactions, ...state.transactions]);
+  }, [state.transactions, state.currentUser]);
 
   return (
     <AppContext.Provider value={{ state, dispatch }}>

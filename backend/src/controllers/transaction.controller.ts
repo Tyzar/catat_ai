@@ -30,16 +30,3 @@ export const scanReceipt = async (req: Request, res: Response) => {
   }
 };
 
-export const generateInsight = async (req: Request, res: Response) => {
-  try {
-    const { transactions } = req.body;
-    if (!transactions || !Array.isArray(transactions)) {
-      return res.status(400).json({ error: 'Transactions array is required' });
-    }
-    const result = await geminiService.generateInsight(transactions);
-    res.json(result);
-  } catch (error: any) {
-    console.error('Error generating insight:', error);
-    res.status(500).json({ error: 'Failed to generate insight' });
-  }
-};
