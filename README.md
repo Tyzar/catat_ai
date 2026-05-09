@@ -9,6 +9,9 @@ Catat AI is a modern, AI-powered personal finance assistant that helps you track
 Talk to Catat AI like a friend. It understands natural language and extracts titles, amounts, and categories automatically. It also support image as input.
 ![Chat Interface](screenshots/chat.png)
 
+You still able to edit transaction before confirm it.
+![Edit Interface](screenshots/edit.png)
+
 ### 2. Multi-Account System
 
 Register and sign in with local accounts. Your data is isolated per user and persists in your browser.
